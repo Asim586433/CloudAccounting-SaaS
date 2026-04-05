@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudAccounting SaaS - Complete Business Accounting Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .nav-link:hover {
+            background: #f3f4f6;
+            color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-paid { background: #d1fae5; color: #065f46; }
+        .badge-sent { background: #dbeafe; color: #1e40af; }
+        .badge-draft { background: #fef3c7; color: #92400e; }
+        .badge-overdue { background: #fee2e2; color: #991b1b; }
+        .badge-approved { background: #d1fae5; color: #065f46; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+
+        .page {
+            display: none;
+            padding: 24px 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+            z-index: 1100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        @media (max-width: 768px) {
+            .nav-content {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar" id="navbar" style="display: none;">
+        <div class="nav-content">
+            <div class="logo" onclick="showPage('dashboard')">💰 CloudAccounting</div>
+            <div class="nav-links" id="navLinks"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Landing Page -->
+        <div id="landingPage" class="page active">
+            <div class="card" style="text-align: center; padding: 60px 40px;">
+                <h1 style="font-size: 48px; margin-bottom: 20px;">Cloud Accounting SaaS</h1>
+                <p style="font-size: 20px; color: #6b7280; margin-bottom: 40px;">Complete business accounting platform for modern businesses</p>
+                <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="showLogin()">Login to Account</button>
+                    <button class="btn btn-secondary" onclick="showRegister()">Register Business</button>
+                </div>
+                <div class="stats-grid" style="margin-top: 60px;">
+                    <div class="stat-card"><h3>📊 5000+</h3><p>Businesses Trust Us</p></div>
+                    <div class="stat-card"><h3>💰 $2B+</h3><p>Transactions Processed</p></div>
+                    <div class="stat-card"><h3>⭐ 4.9</h3><p>Customer Rating</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="loginPage" class="page">
+            <div class="card" style="max-width: 450px; margin: 40px auto;">
+                <h2 style="margin-bottom: 24px; text-align: center;">Welcome Back</h2>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="enterprise@business.com" value="owner@acme.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" value="owner123">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="login()">Sign In</button>
+                <p style="margin-top: 16px; text-align: center;">
+                    <a href="#" onclick="showRegister()" style="color: #667eea;">Don't have an account? Register</a>
+                </p>
+                <hr style="margin: 20px 0;">
+                <p style="text-align: center; font-size: 14px; color: #6b7280;">Demo Accounts:<br>
+                owner@acme.com / owner123 | admin@acme.com / admin123 | accountant@acme.com / acc123</p>
+            </div>
+        </div>
+
+        <!-- Register Business Page -->
+        <div id="registerPage" class="page">
+            <div class="card" style="max-width: 550px; margin: 40px auto;">
+                <h2 style="margin-bottom: 24px;">Start Your Free Trial</h2>
+                <div class="form-group">
+                    <label>Business Name *</label>
+                    <input type="text" id="regBusinessName" placeholder="Acme Corporation">
+                </div>
+                <div class="form-group">
+                    <label>Your Full Name *</label>
+                    <input type="text" id="regFullName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="regEmail" placeholder="admin@business.com">
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="regPassword" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label>Currency</label>
+                    <select id="regCurrency">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="CAD">CAD ($)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="registerBusiness()">Create Business Account</button>
+            </div>
+        </div>
+
+        <!-- Dynamic pages will be injected here -->
+        <div id="dashboardPage" class="page"></div>
+        <div id="invoicesPage" class="page"></div>
+        <div id="expensesPage" class="page"></div>
+        <div id="bankPage" class="page"></div>
+        <div id="reportsPage" class="page"></div>
+        <div id="usersPage" class="page"></div>
+        <div id="settingsPage" class="page"></div>
+    </div>
+
+    <!-- Modals -->
+    <div id="invoiceModal" class="modal"><div class="modal-content" id="invoiceModalContent"></div></div>
+    <div id="expenseModal" class="modal"><div class="modal-content" id="expenseModalContent"></div></div>
+    <div id="paymentModal" class="modal"><div class="modal-content" id="paymentModalContent"></div></div>
+    <div id="importModal" class="modal"><div class="modal-content" id="importModalContent"></div></div>
+    <div id="inviteModal" class="modal"><div class="modal-content" id="inviteModalContent"></div></div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let currentTenant = null;
+        let revenueChart = null;
+        let expenseChart = null;
+
+        // Initialize with comprehensive demo data
+        function initData() {
+            if (!localStorage.getItem('tenants')) {
+                const tenants = {
+                    'acme_corp': {
+                        id: 'acme_corp',
+                        name: 'Acme Corporation',
+                        subdomain: 'acme',
+                        currency: 'USD',
+                        createdAt: '2024-01-01',
+                        users: [
+                            { id: 'user1', email: 'owner@acme.com', fullName: 'John Owner', role: 'owner', password: 'owner123', avatar: '👨‍💼', createdAt: '2024-01-01' },
+                            { id: 'user2', email: 'admin@acme.com', fullName: 'Sarah Admin', role: 'admin', password: 'admin123', avatar: '👩‍💼', createdAt: '2024-01-15' },
+                            { id: 'user3', email: 'accountant@acme.com', fullName: 'Mike Accountant', role: 'accountant', password: 'acc123', avatar: '👨‍💻', createdAt: '2024-02-01' },
+                            { id: 'user4', email: 'client@acme.com', fullName: 'Client User', role: 'client', password: 'client123', avatar: '👤', createdAt: '2024-02-10' }
+                        ],
+                        invoices: [
+                            { id: 'inv1', number: 'INV-2024-001', client: 'Google LLC', clientEmail: 'billing@google.com', clientAddress: '1600 Amphitheatre Parkway, Mountain View, CA 94043', issueDate: '2024-01-15', dueDate: '2024-02-14', items: [{ desc: 'Web Development Services', qty: 40, price: 125, tax: 10 }], subtotal: 5000, tax: 500, total: 5500, status: 'paid', payments: [{ amount: 5500, date: '2024-02-10', method: 'Bank Transfer' }], notes: 'Thank you for your business!' },
+                            { id: 'inv2', number: 'INV-2024-002', client: 'Microsoft Corp', clientEmail: 'accounts@microsoft.com', clientAddress: 'One Microsoft Way, Redmond, WA 98052', issueDate: '2024-02-01', dueDate: '2024-03-02', items: [{ desc: 'Cloud Consulting Services', qty: 30, price: 400, tax: 10 }], subtotal: 12000, tax: 1200, total: 13200, status: 'sent', payments: [], notes: 'Please remit payment by due date' },
+                            { id: 'inv3', number: 'INV-2024-003', client: 'Amazon Inc', clientEmail: 'finance@amazon.com', clientAddress: '410 Terry Ave N, Seattle, WA 98109', issueDate: '2024-02-10', dueDate: '2024-03-11', items: [{ desc: 'Software License', qty: 10, price: 350, tax: 0 }], subtotal: 3500, tax: 0, total: 3500, status: 'draft', payments: [], notes: '' },
+                            { id: 'inv4', number: 'INV-2024-004', client: 'Netflix Inc', clientEmail: 'finance@netflix.com', clientAddress: '100 Winchester Circle, Los Gatos, CA 95032', issueDate: '2024-02-15', dueDate: '2024-03-16', items: [{ desc: 'Streaming Infrastructure', qty: 50, price: 200, tax: 10 }], subtotal: 10000, tax: 1000, total: 11000, status: 'sent', payments: [], notes: '' },
+                            { id: 'inv5', number: 'INV-2024-005', client: 'Apple Inc', clientEmail: 'vendor@apple.com', clientAddress: 'One Apple Park Way, Cupertino, CA 95014', issueDate: '2024-02-20', dueDate: '2024-03-21', items: [{ desc: 'iOS Development', qty: 60, price: 250, tax: 10 }], subtotal: 15000, tax: 1500, total: 16500, status: 'overdue', payments: [], notes: 'Second notice - payment overdue' }
+                        ],
+                        expenses: [
+                            { id: 'exp1', date: '2024-02-05', description: 'AWS Cloud Services', category: 'Software', amount: 1500, vendor: 'Amazon Web Services', receipt: 'aws_invoice.pdf', status: 'approved', notes: 'February hosting' },
+                            { id: 'exp2', date: '2024-02-10', description: 'Google Ads Campaign', category: 'Marketing', amount: 2500, vendor: 'Google', receipt: 'google_ads.pdf', status: 'approved', notes: 'Q1 marketing' },
+                            { id: 'exp3', date: '2024-02-15', description: 'Office Rent', category: 'Office', amount: 2000, vendor: 'CBD Properties', receipt: 'rent_receipt.pdf', status: 'approved', notes: 'February rent' },
+                            { id: 'exp4', date: '2024-02-18', description: 'Team Lunch', category: 'Travel', amount: 450, vendor: 'Restaurant', receipt: 'lunch_receipt.pdf', status: 'pending', notes: 'Team building' },
+                            { id: 'exp5', date: '2024-02-20', description: 'Employee Salaries', category: 'Salary', amount: 15000, vendor: 'Payroll', receipt: 'payroll_feb.pdf', status: 'approved', notes: 'February payroll' }
+                        ],
+                        bankTransactions: [
+                            { id: 'bank1', date: '2024-02-10', description: 'Payment from Google LLC', amount: 5500, type: 'credit', status: 'matched', matchedTo: 'inv1', matchedType: 'invoice', category: 'Revenue' },
+                            { id: 'bank2', date: '2024-02-05', description: 'AWS Payment', amount: -1500, type: 'debit', status: 'matched', matchedTo: 'exp1', matchedType: 'expense', category: 'Software' },
+                            { id: 'bank3', date: '2024-02-20', description: 'Client Payment - New Project', amount: 3200, type: 'credit', status: 'unmatched', matchedTo: null, matchedType: null, category: null },
+                            { id: 'bank4', date: '2024-02-22', description: 'Office Supplies', amount: -350, type: 'debit', status: 'unmatched', matchedTo: null, matchedType: null, category: null },
+                            { id: 'bank5', date: '2024-02-25', description: 'Payment from Microsoft', amount: 13200, type: 'credit', status: 'unmatched', matchedTo: null, matchedType: null, category: null }
+                        ],
+                        categorizationRules: [
+                            { id: 'rule1', keywords: ['aws', 'amazon', 'cloud'], category: 'Software' },
+                            { id: 'rule2', keywords: ['google', 'ads', 'adwords'], category: 'Marketing' },
+                            { id: 'rule3', keywords: ['rent', 'lease'], category: 'Office' },
+                            { id: 'rule4', keywords: ['salary', 'payroll'], category: 'Salary' }
+                        ],
+                        auditLogs: [],
+                        settings: {
+                            fiscalYearStart: '2024-01-01',
+                            invoicePrefix: 'INV',
+                            taxRate: 10,
+                            lateFee: 5
+                        }
+                    }
+                };
+                localStorage.setItem('tenants', JSON.stringify(tenants));
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = type === 'error' ? '#ef4444' : '#10b981';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            const targetPage = document.getElementById(pageName + 'Page');
+            if (targetPage) targetPage.classList.add('active');
+            
+            if (pageName === 'dashboard') renderDashboard();
+            else if (pageName === 'invoices') renderInvoices();
+            else if (pageName === 'expenses') renderExpenses();
+            else if (pageName === 'bank') renderBankTransactions();
+            else if (pageName === 'reports') renderReports();
+            else if (pageName === 'users') renderUsers();
+            else if (pageName === 'settings') renderSettings();
+        }
+
+        function showLogin() {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('loginPage').classList.add('active');
+            document.getElementById('navbar').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('registerPage').classList.add('active');
+            document.getElementById('navbar').style.display = 'none';
+        }
+
+        function registerBusiness() {
+            const name = document.getElementById('regBusinessName').value;
+            const email = document.getElementById('regEmail').value;
+            const fullName = document.getElementById('regFullName').value;
+            const password = document.getElementById('regPassword').value;
+            const currency = document.getElementById('regCurrency').value;
+
+            if (!name || !email || !fullName || !password) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            const tenants = JSON.parse(localStorage.getItem('tenants'));
+            const tenantId = 'tenant_' + Date.now();
+            const newTenant = {
+                id: tenantId,
+                name: name,
+                subdomain: name.toLowerCase().replace(/\s/g, ''),
+                currency: currency,
+                createdAt: new Date().toISOString().split('T')[0],
+                users: [{
+                    id: 'user_' + Date.now(),
+                    email: email,
+                    fullName: fullName,
+                    role: 'owner',
+                    password: password,
+                    avatar: '👨‍💼',
+                    createdAt: new Date().toISOString().split('T')[0]
+                }],
+                invoices: [],
+                expenses: [],
+                bankTransactions: [],
+                categorizationRules: [],
+                auditLogs: [],
+                settings: { fiscalYearStart: '2024-01-01', invoicePrefix: 'INV', taxRate: 10, lateFee: 5 }
+            };
+            tenants[tenantId] = newTenant;
+            localStorage.setItem('tenants', JSON.stringify(tenants));
+            
+            currentUser = newTenant.users[0];
+            currentTenant = newTenant;
+            localStorage.setItem('currentSession', JSON.stringify({ user: currentUser, tenantId: tenantId }));
+            
+            showToast('Business registered successfully! Welcome aboard! 🎉');
+            initApp();
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const tenants = JSON.parse(localStorage.getItem('tenants'));
+            
+            for (let tenantId in tenants) {
+                const tenant = tenants[tenantId];
+                const user = tenant.users.find(u => u.email === email && u.password === password);
+                if (user) {
+                    currentUser = user;
+                    currentTenant = tenant;
+                    localStorage.setItem('currentSession', JSON.stringify({ user: user, tenantId: tenantId }));
+                    showToast(`Welcome back, ${user.fullName}! 👋`);
+                    initApp();
+                    return;
+                }
+            }
+            showToast('Invalid email or password. Try owner@acme.com / owner123', 'error');
+        }
+
+        function logout() {
+            currentUser = null;
+            currentTenant = null;
+            localStorage.removeItem('currentSession');
+            document.getElementById('navbar').style.display = 'none';
+            showLogin();
+        }
+
+        function initApp() {
+            document.getElementById('navbar').style.display = 'block';
+            updateNavLinks();
+            renderDashboard();
+            showPage('dashboard');
+        }
+
+        function updateNavLinks() {
+            const navLinks = document.getElementById('navLinks');
+            const role = currentUser?.role;
+            const links = [
+                { name: 'Dashboard', page: 'dashboard', icon: '📊', roles: ['owner', 'admin', 'accountant', 'client'] },
+                { name: 'Invoices', page: 'invoices', icon: '📄', roles: ['owner', 'admin', 'accountant'] },
+                { name: 'Expenses', page: 'expenses', icon: '💸', roles: ['owner', 'admin', 'accountant'] },
+                { name: 'Bank', page: 'bank', icon: '🏦', roles: ['owner', 'admin', 'accountant'] },
+                { name: 'Reports', page: 'reports', icon: '📈', roles: ['owner', 'admin', 'accountant'] },
+                { name: 'Users', page: 'users', icon: '👥', roles: ['owner', 'admin'] },
+                { name: 'Settings', page: 'settings', icon: '⚙️', roles: ['owner', 'admin'] }
+            ];
+            
+            navLinks.innerHTML = links.filter(link => link.roles.includes(role)).map(link => 
+                `<a class="nav-link" onclick="showPage('${link.page}')">${link.icon} ${link.name}</a>`
+            ).join('') + `<button class="btn btn-secondary" onclick="logout()">🚪 Logout (${currentUser?.fullName})</button>`;
+        }
+
+        function saveTenant() {
+            const tenants = JSON.parse(localStorage.getItem('tenants'));
+            tenants[currentTenant.id] = currentTenant;
+            localStorage.setItem('tenants', JSON.stringify(tenants));
+        }
+
+        function renderDashboard() {
+            const container = document.getElementById('dashboardPage');
+            const totalRevenue = currentTenant.invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.total, 0);
+            const totalExpenses = currentTenant.expenses.reduce((sum, e) => sum + e.amount, 0);
+            const profit = totalRevenue - totalExpenses;
+            const unpaidTotal = currentTenant.invoices.filter(i => i.status !== 'paid').reduce((sum, i) => sum + i.total, 0);
+            const pendingExpenses = currentTenant.expenses.filter(e => e.status === 'pending').reduce((sum, e) => sum + e.amount, 0);
+            
+            container.innerHTML = `
+                <h2 style="margin-bottom: 24px;">Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>💰 Total Revenue</h3><div class="stat-value">${currentTenant.currency} ${totalRevenue.toLocaleString()}</div><p>All time revenue</p></div>
+                    <div class="stat-card"><h3>💸 Total Expenses</h3><div class="stat-value">${currentTenant.currency} ${totalExpenses.toLocaleString()}</div><p>All time expenses</p></div>
+                    <div class="stat-card"><h3>📈 Net Profit</h3><div class="stat-value">${currentTenant.currency} ${profit.toLocaleString()}</div><p>${profit >= 0 ? 'Profitable ✅' : 'Loss 🔴'}</p></div>
+                    <div class="stat-card"><h3>⏰ Unpaid Invoices</h3><div class="stat-value">${currentTenant.currency} ${unpaidTotal.toLocaleString()}</div><p>${currentTenant.invoices.filter(i => i.status !== 'paid').length} invoices</p></div>
+                </div>
+                <div class="stats-grid">
+                    <div class="card"><h3>📊 Revenue vs Expenses Trend</h3><canvas id="revenueChart" style="max-height: 300px;"></canvas></div>
+                    <div class="card"><h3>🏷️ Expense by Category</h3><canvas id="dashboardExpenseChart" style="max-height: 300px;"></canvas></div>
+                </div>
+                <div class="stats-grid">
+                    <div class="card"><h3>🔄 Recent Transactions</h3><div id="recentTransactionsList"></div></div>
+                    <div class="card"><h3>⚠️ Unpaid Invoices</h3><div id="unpaidInvoicesList"></div></div>
+                </div>
+            `;
+            
+            // Charts
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            const monthlyRevenue = [12500, 18400, 22000, 19500, 25000, totalRevenue];
+            const monthlyExpenses = [4200, 3800, 5600, 4900, 6100, totalExpenses];
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+            revenueChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: months, datasets: [{ label: 'Revenue', data: monthlyRevenue, borderColor: '#667eea', tension: 0.4, fill: true, backgroundColor: 'rgba(102, 126, 234, 0.1)' }, { label: 'Expenses', data: monthlyExpenses, borderColor: '#ef4444', tension: 0.4, fill: true, backgroundColor: 'rgba(239, 68, 68, 0.1)' }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+            });
+            
+            const categories = {};
+            currentTenant.expenses.forEach(e => { categories[e.category] = (categories[e.category] || 0) + e.amount; });
+            const ctx2 = document.getElementById('dashboardExpenseChart').getContext('2d');
+            new Chart(ctx2, { type: 'pie', data: { labels: Object.keys(categories), datasets: [{ data: Object.values(categories), backgroundColor: ['#667eea', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec489a'] }] }, options: { responsive: true } });
+            
+            const recent = [...currentTenant.bankTransactions].slice(0, 5);
+            document.getElementById('recentTransactionsList').innerHTML = recent.map(t => `<div style="padding: 12px; border-bottom: 1px solid #e5e7eb;"><strong>${t.date}</strong> - ${t.description}<br><span style="color: ${t.amount > 0 ? '#10b981' : '#ef4444'}">${currentTenant.currency} ${Math.abs(t.amount)}</span> <span class="badge badge-${t.status === 'matched' ? 'paid' : 'draft'}">${t.status}</span></div>`).join('');
+            
+            const unpaid = currentTenant.invoices.filter(i => i.status !== 'paid').slice(0, 5);
+            document.getElementById('unpaidInvoicesList').innerHTML = unpaid.map(i => `<div style="padding: 12px; border-bottom: 1px solid #e5e7eb;"><strong>${i.number}</strong> - ${i.client}<br>${currentTenant.currency} ${i.total.toLocaleString()} <span class="badge badge-${i.status}">${i.status}</span><br><button class="btn btn-primary" style="margin-top: 8px; padding: 4px 12px;" onclick="markAsPaid('${i.id}')">Mark Paid</button></div>`).join('');
+        }
+
+        function renderInvoices() {
+            const container = document.getElementById('invoicesPage');
+            container.innerHTML = `
+                <div class="flex-between"><h2>Invoices</h2><button class="btn btn-primary" onclick="openInvoiceModal()">+ Create Invoice</button></div>
+                <div class="card"><div class="table-container"><table><thead><tr><th>Invoice #</th><th>Client</th><th>Issue Date</th><th>Due Date</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="invoicesList"></tbody></table></div></div>
+            `;
+            const tbody = document.getElementById('invoicesList');
+            tbody.innerHTML = currentTenant.invoices.map(inv => `
+                <tr><td><strong>${inv.number}</strong></td><td>${inv.client}</td><td>${inv.issueDate}</td><td>${inv.dueDate}</td><td>${currentTenant.currency} ${inv.total.toLocaleString()}</td><td><span class="badge badge-${inv.status}">${inv.status}</span></td>
+                <td><button class="btn btn-secondary" style="padding: 4px 8px; margin-right: 4px;" onclick="viewInvoice('${inv.id}')">👁️ View</button>
+                <button class="btn btn-primary" style="padding: 4px 8px; margin-right: 4px;" onclick="downloadInvoicePDF('${inv.id}')">📄 PDF</button>
+                ${inv.status !== 'paid' ? `<button class="btn btn-success" style="padding: 4px 8px;" onclick="openPaymentModal('${inv.id}')">💰 Pay</button>` : ''}
+                <button class="btn btn-danger" style="padding: 4px 8px; margin-left: 4px;" onclick="deleteInvoice('${inv.id}')">🗑️</button></td>
+             </div>`).join('');
+        }
+
+        function openInvoiceModal() {
+            const modal = document.getElementById('invoiceModalContent');
+            modal.innerHTML = `
+                <h3 style="margin-bottom: 20px;">Create New Invoice</h3>
+                <div class="form-group"><label>Client Name *</label><input type="text" id="newInvoiceClient" placeholder="Client Name"></div>
+                <div class="form-group"><label>Client Email</label><input type="email" id="newInvoiceEmail" placeholder="client@example.com"></div>
+                <div class="form-group"><label>Client Address</label><textarea id="newInvoiceAddress" rows="2" placeholder="Client address"></textarea></div>
+                <div class="form-group"><label>Issue Date</label><input type="date" id="newInvoiceIssueDate" value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Due Date</label><input type="date" id="newInvoiceDueDate" value="${new Date(Date.now() + 30*86400000).toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Item Description</label><input type="text" id="newInvoiceItemDesc" placeholder="Service description"></div>
+                <div class="form-group"><label>Quantity</label><input type="number" id="newInvoiceQty" value="1"></div>
+                <div class="form-group"><label>Unit Price</label><input type="number" id="newInvoicePrice" placeholder="0.00"></div>
+                <div class="form-group"><label>Tax Rate (%)</label><input type="number" id="newInvoiceTax" value="10"></div>
+                <div class="form-group"><label>Notes</label><textarea id="newInvoiceNotes" rows="2" placeholder="Payment terms, notes..."></textarea></div>
+                <div class="flex-between"><button class="btn btn-primary" onclick="createInvoice()">Create Invoice</button><button class="btn btn-secondary" onclick="closeModal('invoiceModal')">Cancel</button></div>
+            `;
+            document.getElementById('invoiceModal').classList.add('active');
+        }
+
+        function createInvoice() {
+            const client = document.getElementById('newInvoiceClient').value;
+            const email = document.getElementById('newInvoiceEmail').value;
+            const address = document.getElementById('newInvoiceAddress').value;
+            const issueDate = document.getElementById('newInvoiceIssueDate').value;
+            const dueDate = document.getElementById('newInvoiceDueDate').value;
+            const desc = document.getElementById('newInvoiceItemDesc').value;
+            const qty = parseFloat(document.getElementById('newInvoiceQty').value);
+            const price = parseFloat(document.getElementById('newInvoicePrice').value);
+            const taxRate = parseFloat(document.getElementById('newInvoiceTax').value);
+            const notes = document.getElementById('newInvoiceNotes').value;
+            
+            if (!client || !desc || !price) { showToast('Please fill required fields', 'error'); return; }
+            
+            const subtotal = qty * price;
+            const taxAmount = subtotal * (taxRate / 100);
+            const total = subtotal + taxAmount;
+            const invoice = {
+                id: 'inv_' + Date.now(),
+                number: `${currentTenant.settings.invoicePrefix}-${new Date().getFullYear()}-${String(currentTenant.invoices.length + 1).padStart(3, '0')}`,
+                client: client,
+                clientEmail: email,
+                clientAddress: address,
+                issueDate: issueDate,
+                dueDate: dueDate,
+                items: [{ desc: desc, qty: qty, price: price, tax: taxRate }],
+                subtotal: subtotal,
+                tax: taxAmount,
+                total: total,
+                status: 'draft',
+                payments: [],
+                notes: notes
+            };
+            currentTenant.invoices.push(invoice);
+            saveTenant();
+            renderInvoices();
+            closeModal('invoiceModal');
+            showToast('Invoice created successfully!');
+        }
+
+        function viewInvoice(id) {
+            const inv = currentTenant.invoices.find(i => i.id === id);
+            if (!inv) return;
+            const modal = document.getElementById('invoiceModalContent');
+            modal.innerHTML = `
+                <h3>Invoice ${inv.number}</h3>
+                <div style="margin: 20px 0;"><strong>Client:</strong> ${inv.client}<br><strong>Email:</strong> ${inv.clientEmail || 'N/A'}<br><strong>Date:</strong> ${inv.issueDate}<br><strong>Due:</strong> ${inv.dueDate}</div>
+                <div style="background: #f9fafb; padding: 16px; border-radius: 8px;"><strong>Items:</strong><br>${inv.items.map(i => `${i.desc} - ${i.qty} x ${currentTenant.currency} ${i.price} = ${currentTenant.currency} ${i.qty * i.price}`).join('<br>')}</div>
+                <div style="margin-top: 16px;"><strong>Subtotal:</strong> ${currentTenant.currency} ${inv.subtotal}<br><strong>Tax:</strong> ${currentTenant.currency} ${inv.tax}<br><strong>Total:</strong> ${currentTenant.currency} ${inv.total}</div>
+                ${inv.notes ? `<div style="margin-top: 16px;"><strong>Notes:</strong> ${inv.notes}</div>` : ''}
+                <div style="margin-top: 20px;"><button class="btn btn-secondary" onclick="closeModal('invoiceModal')">Close</button></div>
+            `;
+            document.getElementById('invoiceModal').classList.add('active');
+        }
+
+        function markAsPaid(invoiceId) {
+            const invoice = currentTenant.invoices.find(i => i.id === invoiceId);
+            if (invoice) {
+                invoice.status = 'paid';
+                invoice.payments.push({ amount: invoice.total, date: new Date().toISOString().split('T')[0], method: 'Manual Entry' });
+                saveTenant();
+                renderDashboard();
+                renderInvoices();
+                showToast(`Invoice ${invoice.number} marked as paid`);
+            }
+        }
+
+        function openPaymentModal(invoiceId) {
+            const inv = currentTenant.invoices.find(i => i.id === invoiceId);
+            const modal = document.getElementById('paymentModalContent');
+            modal.innerHTML = `
+                <h3>Record Payment for ${inv.number}</h3>
+                <div class="form-group"><label>Amount</label><input type="number" id="paymentAmount" value="${inv.total}" step="0.01"></div>
+                <div class="form-group"><label>Payment Date</label><input type="date" id="paymentDate" value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Payment Method</label><select id="paymentMethod"><option>Bank Transfer</option><option>Credit Card</option><option>Cash</option><option>Check</option></select></div>
+                <div class="flex-between"><button class="btn btn-primary" onclick="recordPayment('${invoiceId}')">Record Payment</button><button class="btn btn-secondary" onclick="closeModal('paymentModal')">Cancel</button></div>
+            `;
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function recordPayment(invoiceId) {
+            const invoice = currentTenant.invoices.find(i => i.id === invoiceId);
+            if (invoice) {
+                const amount = parseFloat(document.getElementById('paymentAmount').value);
+                const date = document.getElementById('paymentDate').value;
+                const method = document.getElementById('paymentMethod').value;
+                const totalPaid = invoice.payments.reduce((sum, p) => sum + p.amount, 0);
+                const newTotalPaid = totalPaid + amount;
+                
+                if (newTotalPaid > invoice.total) {
+                    showToast('Payment amount exceeds invoice total', 'error');
+                    return;
+                }
+                
+                invoice.payments.push({ amount: amount, date: date, method: method });
+                if (newTotalPaid >= invoice.total) invoice.status = 'paid';
+                else if (newTotalPaid > 0) invoice.status = 'partial';
+                
+                saveTenant();
+                renderInvoices();
+                closeModal('paymentModal');
+                showToast(`Payment of ${currentTenant.currency} ${amount} recorded`);
+            }
+        }
+
+        function deleteInvoice(id) {
+            if (confirm('Are you sure you want to delete this invoice?')) {
+                currentTenant.invoices = currentTenant.invoices.filter(i => i.id !== id);
+                saveTenant();
+                renderInvoices();
+                showToast('Invoice deleted');
+            }
+        }
+
+        async function downloadInvoicePDF(invoiceId) {
+            const invoice = currentTenant.invoices.find(i => i.id === invoiceId);
+            if (!invoice) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(24);
+            doc.text('INVOICE', 20, 20);
+            doc.setFontSize(12);
+            doc.text(`Invoice #: ${invoice.number}`, 20, 40);
+            doc.text(`Date: ${invoice.issueDate}`, 20, 50);
+            doc.text(`Due Date: ${invoice.dueDate}`, 20, 60);
+            doc.text(`Client: ${invoice.client}`, 20, 75);
+            doc.text(`Email: ${invoice.clientEmail || 'N/A'}`, 20, 85);
+            doc.text('Items:', 20, 105);
+            let y = 115;
+            invoice.items.forEach(item => {
+                doc.text(`${item.desc} - ${item.qty} x ${currentTenant.currency} ${item.price} = ${currentTenant.currency} ${item.qty * item.price}`, 20, y);
+                y += 10;
+            });
+            doc.text(`Subtotal: ${currentTenant.currency} ${invoice.subtotal}`, 20, y + 10);
+            doc.text(`Tax: ${currentTenant.currency} ${invoice.tax}`, 20, y + 20);
+            doc.text(`Total: ${currentTenant.currency} ${invoice.total}`, 20, y + 30);
+            if (invoice.notes) doc.text(`Notes: ${invoice.notes}`, 20, y + 45);
+            doc.save(`Invoice_${invoice.number}.pdf`);
+            showToast('PDF downloaded');
+        }
+
+        function renderExpenses() {
+            const container = document.getElementById('expensesPage');
+            container.innerHTML = `
+                <div class="flex-between"><h2>Expenses</h2><button class="btn btn-primary" onclick="openExpenseModal()">+ Add Expense</button></div>
+                <div class="card"><div class="table-container"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="expensesList"></tbody></table></div></div>
+            `;
+            const tbody = document.getElementById('expensesList');
+            tbody.innerHTML = currentTenant.expenses.map(exp => `
+                <tr><td>${exp.date}</td><td>${exp.description}</td><td>${exp.category}</td><td>${exp.vendor || 'N/A'}</td><td>${currentTenant.currency} ${exp.amount}</td>
+                <td><span class="badge badge-${exp.status}">${exp.status}</span></td>
+                <td><button class="btn btn-danger" style="padding: 4px 8px;" onclick="deleteExpense('${exp.id}')">Delete</button></td></tr>
+            `).join('');
+        }
+
+        function openExpenseModal() {
+            const modal = document.getElementById('expenseModalContent');
+            modal.innerHTML = `
+                <h3>Add Expense</h3>
+                <div class="form-group"><label>Date</label><input type="date" id="newExpenseDate" value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Description</label><input type="text" id="newExpenseDesc" placeholder="Expense description"></div>
+                <div class="form-group"><label>Category</label><select id="newExpenseCategory"><option>Software</option><option>Marketing</option><option>Office</option><option>Travel</option><option>Salary</option><option>Other</option></select></div>
+                <div class="form-group"><label>Vendor</label><input type="text" id="newExpenseVendor" placeholder="Vendor name"></div>
+                <div class="form-group"><label>Amount</label><input type="number" id="newExpenseAmount" placeholder="0.00"></div>
+                <div class="flex-between"><button class="btn btn-primary" onclick="addExpense()">Add Expense</button><button class="btn btn-secondary" onclick="closeModal('expenseModal')">Cancel</button></div>
+            `;
+            document.getElementById('expenseModal').classList.add('active');
+        }
+
+        function addExpense() {
+            const expense = {
+                id: 'exp_' + Date.now(),
+                date: document.getElementById('newExpenseDate').value,
+                description: document.getElementById('newExpenseDesc').value,
+                category: document.getElementById('newExpenseCategory').value,
+                vendor: document.getElementById('newExpenseVendor').value,
+                amount: parseFloat(document.getElementById('newExpenseAmount').value),
+                status: 'approved'
+            };
+            if (!expense.description || !expense.amount) { showToast('Please fill required fields', 'error'); return; }
+            currentTenant.expenses.push(expense);
+            saveTenant();
+            renderExpenses();
+            closeModal('expenseModal');
+            showToast('Expense added successfully');
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Delete this expense?')) {
+                currentTenant.expenses = currentTenant.expenses.filter(e => e.id !== id);
+                saveTenant();
+                renderExpenses();
+                showToast('Expense deleted');
+            }
+        }
+
+        function renderBankTransactions() {
+            const container = document.getElementById('bankPage');
+            container.innerHTML = `
+                <div class="flex-between"><h2>Bank Reconciliation</h2><button class="btn btn-primary" onclick="openImportModal()">📥 Import CSV</button><button class="btn btn-secondary" onclick="autoReconcile()">🤖 Auto-Reconcile</button></div>
+                <div class="card"><div class="table-container"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th>Match</th><th>Actions</th></tr></thead><tbody id="bankList"></tbody></table></div></div>
+            `;
+            const tbody = document.getElementById('bankList');
+            tbody.innerHTML = currentTenant.bankTransactions.map(t => `
+                <tr><td>${t.date}</td><td>${t.description}</td><td style="color: ${t.amount > 0 ? '#10b981' : '#ef4444'}">${currentTenant.currency} ${Math.abs(t.amount)}</td>
+                <td><span class="badge badge-${t.status === 'matched' ? 'paid' : 'draft'}">${t.status}</span></td>
+                <td>${t.status === 'matched' ? `Matched to ${t.matchedType}` : `<button class="btn btn-primary" style="padding: 4px 8px;" onclick="manualMatch('${t.id}')">Match</button>`}</td>
+                <td><button class="btn btn-danger" style="padding: 4px 8px;" onclick="deleteTransaction('${t.id}')">Delete</button></td></tr>
+            `).join('');
+        }
+
+        function openImportModal() {
+            const modal = document.getElementById('importModalContent');
+            modal.innerHTML = `
+                <h3>Import Bank CSV</h3>
+                <p>Format: Date, Description, Amount (positive for credit, negative for debit)</p>
+                <textarea id="csvData" rows="8" style="width:100%; font-family: monospace;">2024-02-28,Client Payment,5000
+2024-02-27,Office Supplies,-250
+2024-02-26,Software Subscription,-99
+2024-02-25,Consulting Fee,2500</textarea>
+                <div class="flex-between" style="margin-top: 16px;"><button class="btn btn-primary" onclick="importCSV()">Import & Reconcile</button><button class="btn btn-secondary" onclick="closeModal('importModal')">Cancel</button></div>
+            `;
+            document.getElementById('importModal').classList.add('active');
+        }
+
+        function importCSV() {
+            const csvText = document.getElementById('csvData').value;
+            const lines = csvText.split('\n');
+            let imported = 0;
+            for (let line of lines) {
+                if (!line.trim()) continue;
+                const parts = line.split(',');
+                if (parts.length >= 3) {
+                    const amount = parseFloat(parts[2]);
+                    if (!isNaN(amount)) {
+                        const transaction = {
+                            id: 'bank_' + Date.now() + '_' + Math.random(),
+                            date: parts[0].trim(),
+                            description: parts[1].trim(),
+                            amount: amount,
+                            type: amount > 0 ? 'credit' : 'debit',
+                            status: 'unmatched',
+                            matchedTo: null,
+                            matchedType: null,
+                            category: null
+                        };
+                        currentTenant.bankTransactions.unshift(transaction);
+                        imported++;
+                    }
+                }
+            }
+            saveTenant();
+            renderBankTransactions();
+            closeModal('importModal');
+            showToast(`Imported ${imported} transactions`);
+        }
+
+        function autoReconcile() {
+            let matched = 0;
+            for (let trans of currentTenant.bankTransactions.filter(t => t.status === 'unmatched')) {
+                // Match with invoices
+                const matchingInvoice = currentTenant.invoices.find(inv => 
+                    inv.status !== 'paid' && Math.abs(inv.total - Math.abs(trans.amount)) < 0.01 &&
+                    (trans.description.toLowerCase().includes(inv.client.toLowerCase()) || 
+                     inv.client.toLowerCase().includes(trans.description.toLowerCase()))
+                );
+                if (matchingInvoice) {
+                    trans.status = 'matched';
+                    trans.matchedTo = matchingInvoice.id;
+                    trans.matchedType = 'invoice';
+                    matchingInvoice.status = 'paid';
+                    matchingInvoice.payments.push({ amount: matchingInvoice.total, date: trans.date, method: 'Auto-reconciled' });
+                    matched++;
+                    continue;
+                }
+                
+                // Match with expenses
+                const matchingExpense = currentTenant.expenses.find(exp => 
+                    Math.abs(exp.amount - Math.abs(trans.amount)) < 0.01 &&
+                    (trans.description.toLowerCase().includes(exp.vendor?.toLowerCase()) ||
+                     exp.description.toLowerCase().includes(trans.description.toLowerCase()))
+                );
+                if (matchingExpense) {
+                    trans.status = 'matched';
+                    trans.matchedTo = matchingExpense.id;
+                    trans.matchedType = 'expense';
+                    matched++;
+                }
+            }
+            saveTenant();
+            renderBankTransactions();
+            showToast(`Auto-reconciled ${matched} transactions`);
+        }
+
+        function manualMatch(transactionId) {
+            const transaction = currentTenant.bankTransactions.find(t => t.id === transactionId);
+            if (!transaction) return;
+            
+            let options = 'Invoices:\n';
+            currentTenant.invoices.filter(i => i.status !== 'paid').forEach((inv, idx) => {
+                options += `${idx + 1}. ${inv.number} - ${inv.client} - ${currentTenant.currency} ${inv.total}\n`;
+            });
+            options += '\nExpenses:\n';
+            currentTenant.expenses.forEach((exp, idx) => {
+                options += `${currentTenant.invoices.length + idx + 1}. ${exp.description} - ${currentTenant.currency} ${exp.amount}\n`;
+            });
+            
+            const choice = prompt(`Match transaction "${transaction.description}" (${currentTenant.currency} ${Math.abs(transaction.amount)})\n\n${options}\n\nEnter number or type 'skip'`);
+            if (choice && choice !== 'skip') {
+                const idx = parseInt(choice) - 1;
+                if (idx < currentTenant.invoices.filter(i => i.status !== 'paid').length) {
+                    const invoice = currentTenant.invoices.filter(i => i.status !== 'paid')[idx];
+                    transaction.status = 'matched';
+                    transaction.matchedTo = invoice.id;
+                    transaction.matchedType = 'invoice';
+                    invoice.status = 'paid';
+                    showToast(`Matched to invoice ${invoice.number}`);
+                } else {
+                    const expIdx = idx - currentTenant.invoices.filter(i => i.status !== 'paid').length;
+                    if (expIdx >= 0 && expIdx < currentTenant.expenses.length) {
+                        const expense = currentTenant.expenses[expIdx];
+                        transaction.status = 'matched';
+                        transaction.matchedTo = expense.id;
+                        transaction.matchedType = 'expense';
+                        showToast(`Matched to expense ${expense.description}`);
+                    }
+                }
+                saveTenant();
+                renderBankTransactions();
+            }
+        }
+
+        function deleteTransaction(id) {
+            if (confirm('Delete this transaction?')) {
+                currentTenant.bankTransactions = currentTenant.bankTransactions.filter(t => t.id !== id);
+                saveTenant();
+                renderBankTransactions();
+                showToast('Transaction deleted');
+            }
+        }
+
+        function renderReports() {
+            const container = document.getElementById('reportsPage');
+            const totalRevenue = currentTenant.invoices.filter(i => i.status === 'paid').reduce((s, i) => s + i.total, 0);
+            const totalExpenses = currentTenant.expenses.reduce((s, e) => s + e.amount, 0);
+            const profit = totalRevenue - totalExpenses;
+            const categories = {};
+            currentTenant.expenses.forEach(e => { categories[e.category] = (categories[e.category] || 0) + e.amount; });
+            
+            container.innerHTML = `
+                <h2>Financial Reports</h2>
+                <div class="stats-grid">
+                    <div class="card"><h3>Profit & Loss Statement</h3><div style="margin-top: 16px;"><div class="flex-between"><strong>Revenue:</strong> <span>${currentTenant.currency} ${totalRevenue.toLocaleString()}</span></div><div class="flex-between"><strong>Expenses:</strong> <span>${currentTenant.currency} ${totalExpenses.toLocaleString()}</span></div><div class="flex-between" style="margin-top: 12px; padding-top: 12px; border-top: 2px solid #e5e7eb;"><strong>Net Profit:</strong> <strong style="color: ${profit >= 0 ? '#10b981' : '#ef4444'}">${currentTenant.currency} ${profit.toLocaleString()}</strong></div></div></div>
+                    <div class="card"><h3>Expense Breakdown</h3><canvas id="reportExpenseChart" style="max-height: 250px;"></canvas></div>
+                    <div class="card"><h3>Tax Summary</h3><div style="margin-top: 16px;"><div class="flex-between"><strong>Tax Collected:</strong> <span>${currentTenant.currency} ${currentTenant.invoices.reduce((s, i) => s + i.tax, 0).toLocaleString()}</span></div><div class="flex-between"><strong>Estimated Tax Due:</strong> <span>${currentTenant.currency} ${(currentTenant.invoices.reduce((s, i) => s + i.tax, 0) * 0.8).toLocaleString()}</span></div></div></div>
+                </div>
+                <div class="card"><h3>Invoice Report</h3><div class="table-container"><table><thead><tr><th>Invoice #</th><th>Client</th><th>Date</th><th>Total</th><th>Status</th><th>Payment Date</th></tr></thead><tbody>${currentTenant.invoices.map(i => `<tr><td>${i.number}</td><td>${i.client}</td><td>${i.issueDate}</td><td>${currentTenant.currency} ${i.total}</td><td><span class="badge badge-${i.status}">${i.status}</span></td><td>${i.payments[0]?.date || '-'}</td></tr>`).join('')}</tbody></table></div></div>
+            `;
+            
+            const ctx = document.getElementById('reportExpenseChart').getContext('2d');
+            new Chart(ctx, { type: 'bar', data: { labels: Object.keys(categories), datasets: [{ label: 'Amount', data: Object.values(categories), backgroundColor: '#667eea' }] }, options: { responsive: true } });
+        }
+
+        function renderUsers() {
+            const container = document.getElementById('usersPage');
+            container.innerHTML = `
+                <div class="flex-between"><h2>User Management</h2><button class="btn btn-primary" onclick="openInviteModal()">+ Invite User</button></div>
+                <div class="card"><div class="table-container"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="usersList"></tbody></table></div></div>
+            `;
+            const tbody = document.getElementById('usersList');
+            tbody.innerHTML = currentTenant.users.map(user => `
+                <tr><td>${user.avatar || '👤'} ${user.fullName}</td><td>${user.email}</td><td><span class="badge badge-paid">${user.role}</span></td><td>${user.createdAt || '2024'}</td>
+                <td>${user.role !== 'owner' ? `<button class="btn btn-danger" style="padding: 4px 8px;" onclick="removeUser('${user.id}')">Remove</button>` : 'Owner'}</td></tr>
+            `).join('');
+        }
+
+        function openInviteModal() {
+            const modal = document.getElementById('inviteModalContent');
+            modal.innerHTML = `
+                <h3>Invite Team Member</h3>
+                <div class="form-group"><label>Full Name</label><input type="text" id="inviteName" placeholder="Jane Doe"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="inviteEmail" placeholder="jane@company.com"></div>
+                <div class="form-group"><label>Role</label><select id="inviteRole"><option>admin</option><option>accountant</option><option>client</option></select></div>
+                <div class="flex-between"><button class="btn btn-primary" onclick="inviteUser()">Send Invite</button><button class="btn btn-secondary" onclick="closeModal('inviteModal')">Cancel</button></div>
+            `;
+            document.getElementById('inviteModal').classList.add('active');
+        }
+
+        function inviteUser() {
+            const name = document.getElementById('inviteName').value;
+            const email = document.getElementById('inviteEmail').value;
+            const role = document.getElementById('inviteRole').value;
+            if (!name || !email) { showToast('Please fill all fields', 'error'); return; }
+            const newUser = { id: 'user_' + Date.now(), email: email, fullName: name, role: role, password: 'temp123', avatar: '👤', createdAt: new Date().toISOString().split('T')[0] };
+            currentTenant.users.push(newUser);
+            saveTenant();
+            renderUsers();
+            closeModal('inviteModal');
+            showToast(`Invited ${name} as ${role}`);
+        }
+
+        function removeUser(userId) {
+            if (confirm('Remove this user?')) {
+                currentTenant.users = currentTenant.users.filter(u => u.id !== userId);
+                saveTenant();
+                renderUsers();
+                showToast('User removed');
+            }
+        }
+
+        function renderSettings() {
+            const container = document.getElementById('settingsPage');
+            container.innerHTML = `
+                <div class="card"><h3>Business Settings</h3><div class="form-group"><label>Business Name</label><input type="text" id="settingsBusinessName" value="${currentTenant.name}"></div>
+                <div class="form-group"><label>Currency</label><select id="settingsCurrency"><option ${currentTenant.currency === 'USD' ? 'selected' : ''}>USD</option><option ${currentTenant.currency === 'EUR' ? 'selected' : ''}>EUR</option><option ${currentTenant.currency === 'GBP' ? 'selected' : ''}>GBP</option></select></div>
+                <div class="form-group"><label>Invoice Prefix</label><input type="text" id="settingsPrefix" value="${currentTenant.settings.invoicePrefix}"></div>
+                <button class="btn btn-primary" onclick="updateSettings()">Save Changes</button></div>
+                <div class="card"><h3>Categorization Rules</h3><div id="rulesList"></div><button class="btn btn-secondary" onclick="addRule()">+ Add Rule</button></div>
+                <div class="card"><h3>Business Info</h3><p>Tenant ID: ${currentTenant.id}</p><p>Created: ${currentTenant.createdAt}</p><p>Total Users: ${currentTenant.users.length}</p><p>Total Invoices: ${currentTenant.invoices.length}</p></div>
+            `;
+            const rulesDiv = document.getElementById('rulesList');
+            rulesDiv.innerHTML = currentTenant.categorizationRules.map(rule => `<div style="padding: 8px; border-bottom: 1px solid #e5e7eb;">Keywords: ${rule.keywords.join(', ')} → Category: ${rule.category}<button class="btn btn-danger" style="padding: 2px 8px; float: right;" onclick="deleteRule('${rule.id}')">Delete</button></div>`).join('');
+        }
+
+        function updateSettings() {
+            currentTenant.name = document.getElementById('settingsBusinessName').value;
+            currentTenant.currency = document.getElementById('settingsCurrency').value;
+            currentTenant.settings.invoicePrefix = document.getElementById('settingsPrefix').value;
+            saveTenant();
+            showToast('Settings updated');
+            renderDashboard();
+        }
+
+        function addRule() {
+            const keywords = prompt('Enter keywords (comma separated):', 'aws, amazon, cloud');
+            const category = prompt('Enter category:', 'Software');
+            if (keywords && category) {
+                currentTenant.categorizationRules.push({ id: 'rule_' + Date.now(), keywords: keywords.split(',').map(k => k.trim()), category: category });
+                saveTenant();
+                renderSettings();
+                showToast('Rule added');
+            }
+        }
+
+        function deleteRule(ruleId) {
+            currentTenant.categorizationRules = currentTenant.categorizationRules.filter(r => r.id !== ruleId);
+            saveTenant();
+            renderSettings();
+            showToast('Rule deleted');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Initialize
+        initData();
+        const session = localStorage.getItem('currentSession');
+        if (session) {
+            const data = JSON.parse(session);
+            const tenants = JSON.parse(localStorage.getItem('tenants'));
+            if (tenants[data.tenantId]) {
+                currentUser = data.user;
+                currentTenant = tenants[data.tenantId];
+                initApp();
+            } else showLogin();
+        } else showLogin();
+    </script>
+</body>
+</html>
